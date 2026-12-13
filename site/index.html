@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline'; connect-src 'self' https://huflit.asyozu.workers.dev https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com about:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Tra cứu thời khóa biểu lớp, lịch cá nhân, giảng viên, môn học và phòng từ dữ liệu công khai của HUFLIT Portal">
+  <title>HUFLIT</title>
+  <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48 64x64" type="image/x-icon">
+  <style>
+    :root{color-scheme:light;--brand:#075aa8;--brand-dark:#063e72;--ink:#16213b;--muted:#667085;--line:#dbe4ee;--surface:#fff;--danger:#b42318;--shadow:0 20px 55px rgba(22,50,82,.12)}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 5%,#dceeff 0,transparent 32%),linear-gradient(145deg,#f8fbff 0,#edf4fa 100%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:var(--brand)}
+    .shell{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:34px 0 48px}
+    .topbar{display:flex;align-items:center;justify-content:flex-start;gap:18px;margin-bottom:28px}
+    .back{font-size:14px;font-weight:800;text-decoration:none}
+    .panel{padding:24px;border:1px solid rgba(140,163,187,.35);border-radius:22px;background:rgba(255,255,255,.94);box-shadow:var(--shadow)}
+    .access-gate{display:flex;min-height:70px;align-items:center;justify-content:center}
+    #turnstile-widget{display:flex;align-items:center;justify-content:center}
+    .mode-tabs{display:flex;gap:8px;margin:0 0 20px;padding:5px;border-radius:14px;background:#eef3f8;overflow-x:auto}
+    .mode-button{flex:1;min-width:max-content;min-height:42px;padding:0 16px;border:1px solid transparent;border-radius:10px;background:transparent;color:#475467;font-weight:750;box-shadow:none;cursor:pointer}
+    .mode-button:hover{filter:none;background:#fff;color:var(--brand-dark)}
+    .mode-button[aria-selected="true"]{background:#fff;color:var(--brand);border-color:#c8d9e9;box-shadow:0 4px 13px rgba(42,72,105,.1)}
+    .planner-controls{display:grid;gap:8px}
+    #planner-field{grid-column:1/-1}
+    .planner-selected{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .planner-course{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #c8d9e9;border-radius:999px;background:#eef6ff;color:#17365d;font-size:13px}
+    .planner-course button{min-height:0;padding:0 2px;border:0;background:transparent;color:#667085;font-size:18px;line-height:1;cursor:pointer}
+    #lookup-form{display:grid;grid-template-columns:1.08fr .82fr 1.4fr .82fr auto;gap:14px;align-items:end}
+    label{display:grid;gap:7px;color:#344054;font-size:13px;font-weight:750}
+    input,select,button{min-height:48px;border-radius:11px;font:inherit}
+    input,select{width:100%;border:1px solid #b9c7d5;background:#fff;color:var(--ink);padding:0 13px;outline:none}
+    input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(7,90,168,.13)}
+    select:disabled,input:disabled{background:#f2f4f7;color:#98a2b3}
+    #submit-button{border:0;padding:0 20px;background:linear-gradient(135deg,var(--brand),#0b73bd);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 9px 20px rgba(7,90,168,.2)}
+    #submit-button:hover{filter:brightness(.96)}
+    button:focus-visible{outline:3px solid rgba(244,160,0,.55);outline-offset:2px}
+    button:disabled,#submit-button:disabled{cursor:default;opacity:.65}
+    .status-row{min-height:28px;margin-top:13px}
+    #status{margin:0;color:var(--muted);font-size:14px}
+    #status[data-kind="error"]{color:var(--danger);font-weight:650}
+    .result{margin-top:24px;overflow:hidden;border:1px solid rgba(140,163,187,.42);border-radius:20px;background:#fff;box-shadow:var(--shadow)}
+    .result-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 18px;border-bottom:1px solid var(--line);background:#f9fbfd}
+    .result-title{margin:0;font-size:16px}.result-actions{display:flex;gap:8px;align-items:center}
+    .week-button{min-height:36px;padding:0 12px;border:1px solid #b9c7d5;border-radius:9px;background:#fff;color:var(--brand-dark);box-shadow:none;font-size:13px;font-weight:750;cursor:pointer}
+    .week-button:disabled{background:#f2f4f7;color:#98a2b3}
+    iframe{display:block;width:100%;height:680px;border:0;background:#fff}
+    [hidden]{display:none!important}
+    @media(max-width:980px){#lookup-form{grid-template-columns:1fr 1fr}.submit{grid-column:1/-1}.submit button{width:100%}}
+    @media(max-width:620px){.shell{width:min(100% - 20px,1180px);padding-top:18px}.topbar{margin-bottom:18px}.panel{padding:16px;border-radius:16px}.mode-tabs{margin-bottom:16px}.mode-button{padding:0 12px}#lookup-form{grid-template-columns:1fr}.submit{grid-column:auto}.result-head{align-items:flex-start;flex-direction:column}.result-actions{width:100%;flex-wrap:wrap}iframe{height:610px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="topbar" aria-label="Điều hướng">
+      <a class="back" href="./news/" aria-label="HUFLIT — Newsfeed và API JSON">HUFLIT</a>
+    </nav>
+
+    <section class="panel" aria-labelledby="lookup-title">
+      <h1 id="lookup-title" hidden>Tra thời khóa biểu HUFLIT</h1>
+      <section id="turnstile-gate" class="access-gate" data-sitekey="0x4AAAAAAGtNfyjkNRTSXeks" aria-label="Cloudflare Turnstile">
+        <div id="turnstile-widget" aria-label="Cloudflare Turnstile"></div><p id="pages-access-error" role="alert"></p>
+      </section>
+
+      <div id="lookup-content" hidden>
+        <div class="mode-tabs" role="tablist" aria-label="Kiểu thời khóa biểu">
+        <button class="mode-button" type="button" role="tab" data-mode="class" data-label="Lớp" aria-selected="true" aria-controls="class-field">Lớp</button>
+        <button class="mode-button" type="button" role="tab" data-mode="professor" data-label="Giảng viên" aria-selected="false" aria-controls="professor-field">Giảng viên</button>
+        <button class="mode-button" type="button" role="tab" data-mode="room" data-label="Phòng" aria-selected="false" aria-controls="room-field">Phòng</button>
+        <button class="mode-button" type="button" role="tab" data-mode="course" data-label="Môn học" aria-selected="false" aria-controls="course-field">Môn học</button>
+        <button class="mode-button" type="button" role="tab" data-mode="planner" data-label="Dựng lịch" aria-selected="false" aria-controls="planner-field">Dựng lịch</button>
+        <button class="mode-button" type="button" role="tab" data-mode="student" data-label="MSSV" aria-selected="false" aria-controls="student-field">MSSV</button>
+        </div>
+
+        <form id="lookup-form">
+        <label>Năm học
+          <input id="year" name="year" list="year-options" inputmode="numeric" autocomplete="off" placeholder="2026-2027" required>
+          <datalist id="year-options"></datalist>
+        </label>
+        <label>Học kỳ
+          <select id="term" name="term">
+            <option value="HK01">Học kỳ 1</option>
+            <option value="HK02">Học kỳ 2</option>
+            <option value="HK03">Học kỳ hè</option>
+          </select>
+        </label>
+        <label id="class-field">Mã lớp
+          <input id="class-id" name="class" list="class-options" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập mã lớp" required>
+          <datalist id="class-options"></datalist>
+        </label>
+        <label id="student-field" hidden>MSSV
+          <input id="student-id" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập MSSV của bạn">
+        </label>
+        <label id="professor-field" hidden>Mã hoặc tên giảng viên
+          <input id="professor-id" list="professor-options" autocomplete="off" spellcheck="false" placeholder="Nhập mã hoặc tên giảng viên">
+          <datalist id="professor-options"></datalist>
+        </label>
+        <label id="course-field" hidden>Mã hoặc tên môn học
+          <input id="course-id" list="course-options" autocomplete="off" spellcheck="false" placeholder="Nhập mã hoặc tên môn">
+          <datalist id="course-options"></datalist>
+        </label>
+        <label id="planner-field" hidden>Môn học dự định đăng ký
+          <div class="planner-controls">
+            <select id="planner-campus">
+              <option value="all">Tất cả cơ sở</option>
+              <option value="hoc-mon">Cơ sở Hóc Môn</option>
+              <option value="truong-son">Cơ sở Trường Sơn</option>
+              <option value="ba-gia">Cơ sở Ba Gia</option>
+              <option value="su-van-hanh">Cơ sở Sư Vạn Hạnh</option>
+            </select>
+            <input id="planner-search" list="planner-options" autocomplete="off" placeholder="Gõ mã hoặc tên môn học">
+            <datalist id="planner-options"></datalist>
+            <select id="planner-slot" hidden disabled><option value="">Chọn giờ học</option></select>
+          </div>
+          <span id="planner-selected" class="planner-selected"></span>
+        </label>
+        <label id="room-field" hidden>Phòng học
+          <input id="room-id" list="room-options" autocomplete="off" spellcheck="false" placeholder="Nhập mã hoặc tên phòng">
+          <datalist id="room-options"></datalist>
+        </label>
+        <label id="week-field">Tuần học
+          <select id="week" name="week" disabled><option>Đang tải…</option></select>
+        </label>
+        <div class="submit"><button id="submit-button" type="submit" disabled>Xem thời khóa biểu</button></div>
+        </form>
+
+        <form id="student-form" action="/api/timetable/student" method="post" target="schedule-frame" hidden>
+        <input id="student-form-year" name="year" type="hidden">
+        <input id="student-form-term" name="term" type="hidden">
+        <input id="student-form-id" name="student" type="hidden">
+        </form>
+
+        <div class="status-row">
+          <p id="status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="result" hidden aria-labelledby="result-title">
+      <header class="result-head">
+        <h2 id="result-title" class="result-title">Thời khóa biểu</h2>
+        <div class="result-actions">
+          <button id="previous-week" class="week-button" type="button">← Tuần trước</button>
+          <button id="next-week" class="week-button" type="button">Tuần sau →</button>
+        </div>
+      </header>
+      <div id="schedule-frame" role="region" aria-label="Thời khóa biểu HUFLIT"></div>
+    </section>
+  </main>
+  <script src="./assets/huflit.bd64d343644a.js" defer></script>
+</body>
+</html>
